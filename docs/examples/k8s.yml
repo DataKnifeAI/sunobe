@@ -1,0 +1,24 @@
+# Extra GitHub jobs for an operator that also has Go/Python/Rust CI.
+# Check title: `k8s / lint`. Do not wait_for this in Sayagaki.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  k8s:
+    uses: DataKnifeAI/sunobe/.github/workflows/lint-k8s.yml@main
+    with:
+      hadolint_dockerfile: Dockerfile
+      kustomize_path: deploy
+
+  lint-gitlab-ci:
+    uses: DataKnifeAI/sunobe/.github/workflows/lint-gitlab-ci.yml@main
+    with:
+      path: .gitlab-ci.yml

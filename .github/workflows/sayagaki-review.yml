@@ -78,7 +78,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
-      - uses: DataKnifeAI/github-workflows/.github/actions/wait-for-checks@main
+      - uses: DataKnifeAI/sunobe/.github/actions/wait-for-checks@main
         with:
           wait_for: ${{ inputs.wait_for }}
           sha: ${{ github.event.pull_request.head.sha }}
@@ -122,7 +122,7 @@ jobs:
       # Nested composite tracks this repo's default branch so callers on
       # sayagaki-review.yml@main get github-command and PYTHONPATH without
       # a SHA retouch. Pin a tag here when sayagaki-v1 exists.
-      - uses: DataKnifeAI/github-workflows/.github/actions/sayagaki-review@main
+      - uses: DataKnifeAI/sunobe/.github/actions/sayagaki-review@main
         with:
           url: ${{ inputs.url || vars.SAYAGAKI_URL }}
           token: ${{ secrets.SAYAGAKI_API_TOKEN }}

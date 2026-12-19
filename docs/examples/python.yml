@@ -1,0 +1,30 @@
+# Copy to `.github/workflows/ci.yml` in a Python product repo.
+# Check titles: `python / lint`, `python / test`.
+# For 3.13 + 3.14, wrap with a matrix on the caller job id (`python (3.13)`).
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    uses: DataKnifeAI/sunobe/.github/workflows/python.yml@main
+    with:
+      python_version: "3.13"
+      install: pip install -e ".[dev]"
+      lint_command: ruff check .
+      test_command: pytest
+      mypy: false
+
+  mirror:
+    needs: [python]
+    uses: DataKnifeAI/sunobe/.github/workflows/mirror.yml@main
+    secrets: inherit
+    with:
+      gitlab_mirror_path: dk-raas/dkai/REPLACE/REPO

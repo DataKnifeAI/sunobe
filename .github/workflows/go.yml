@@ -33,6 +33,10 @@ on:
         type: string
         required: false
         default: ./...
+      go_version:
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -45,8 +49,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v6
+        if: ${{ inputs.go_version == '' }}
         with:
           go-version-file: go.mod
+      - uses: actions/setup-go@v6
+        if: ${{ inputs.go_version != '' }}
+        with:
+          go-version: ${{ inputs.go_version }}
       - uses: golangci/golangci-lint-action@v9
         with:
           version: ${{ inputs.golangci_version }}
@@ -58,8 +67,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v6
+        if: ${{ inputs.go_version == '' }}
         with:
           go-version-file: go.mod
+      - uses: actions/setup-go@v6
+        if: ${{ inputs.go_version != '' }}
+        with:
+          go-version: ${{ inputs.go_version }}
       - name: go test
         env:
           TEST_ARGS: ${{ inputs.test_args }}
@@ -80,7 +94,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v6
+        if: ${{ inputs.go_version == '' }}
         with:
           go-version-file: go.mod
+      - uses: actions/setup-go@v6
+        if: ${{ inputs.go_version != '' }}
+        with:
+          go-version: ${{ inputs.go_version }}
       - name: go build
         run: ${{ inputs.build_command }}

@@ -1,0 +1,28 @@
+# Copy to `.github/workflows/ci.yml` in a Rust product repo.
+# Check titles: `rust / lint`, `rust / test`. cargo test already compiles.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    uses: DataKnifeAI/sunobe/.github/workflows/rust.yml@main
+
+  k8s:
+    uses: DataKnifeAI/sunobe/.github/workflows/lint-k8s.yml@main
+    with:
+      kustomize_path: deploy
+
+  mirror:
+    needs: [rust]
+    uses: DataKnifeAI/sunobe/.github/workflows/mirror.yml@main
+    secrets: inherit
+    with:
+      gitlab_mirror_path: dk-raas/dkai/REPLACE/REPO

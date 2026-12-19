@@ -1,4 +1,4 @@
-"""Catalog contract: short names, stable job titles, aliases still resolve."""
+"""Catalog contract: short names, no reusable leftovers, sunobe pins."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WF = ROOT / ".github" / "workflows"
 GL = ROOT / "gitlab"
+ACTIONS = ROOT / ".github" / "actions"
 
 CANONICAL = (
     "go.yml",
@@ -19,22 +20,12 @@ CANONICAL = (
     "lint-k8s.yml",
     "lint-gitlab-ci.yml",
     "sayagaki-review.yml",
+    "hosted-review.yml",
     "ci.yml",
 )
 
-# Copies, not nested uses: extra wrapping would change check titles.
-COPIES = {
-    "reusable-gitlab-mirror-push.yml",
-    "reusable-lint-gitlab-ci.yml",
-    "reusable-game-server-ci.yml",
-}
 ALIASES = {
-    "reusable-sayagaki-review.yml": "sayagaki-review.yml",
     "review.yml": "sayagaki-review.yml",
-}
-LEGACY = {
-    "reusable-game-server-mirror.yml",
-    "reusable-game-server-security.yml",
 }
 
 
@@ -43,14 +34,23 @@ def test_canonical_files_exist() -> None:
     assert not missing, missing
     assert (GL / "publish.yml").is_file()
     assert (GL / "deploy.yml").is_file()
+    assert (ACTIONS / "push-gitlab-mirror" / "action.yml").is_file()
+    assert (ACTIONS / "verify-k8s" / "action.yml").is_file()
+    assert (ACTIONS / "sayagaki-review" / "action.yml").is_file()
+    assert (ACTIONS / "wait-for-checks" / "action.yml").is_file()
+
+
+def test_no_reusable_workflow_files() -> None:
+    leftover = sorted(p.name for p in WF.glob("reusable-*.yml"))
+    assert leftover == [], leftover
+    assert not (ACTIONS / "verify-game-server").exists()
 
 
 def test_aliases_call_canonical() -> None:
     for alias, target in ALIASES.items():
         text = (WF / alias).read_text(encoding="utf-8")
         relative = f"uses: ./.github/workflows/{target}"
-        pinned = f".github/workflows/{target}@main"
-        assert relative in text or pinned in text, f"{alias} must call {target}"
+        assert relative in text, f"{alias} must call {target} relatively"
 
 
 def test_language_jobs_named_lint_and_test() -> None:
@@ -78,6 +78,8 @@ def test_gitlab_jobs() -> None:
     assert "moby/buildkit:rootless" in publish
     assert "kubectl" in deploy
     assert "IMAGE_NAME" in publish and "IMAGE_NAME" in deploy
+    assert "DOCKER_AUTH_CONFIG" in publish or "HARBOR_USERNAME" in publish
+    assert ".docker/config.json" in publish
 
 
 def test_sayagaki_implementation_stays_in_canonical_file() -> None:
@@ -87,18 +89,24 @@ def test_sayagaki_implementation_stays_in_canonical_file() -> None:
     assert "wait-for-checks@main" in text
 
 
-def test_copies_keep_inline_jobs() -> None:
-    for name in COPIES:
-        text = (WF / name).read_text(encoding="utf-8")
-        assert "uses: ./.github/workflows/" not in text, name
-        assert (WF / name).is_file()
-
-
-def test_no_new_reusable_prefix_on_language_files() -> None:
-    known = set(ALIASES) | LEGACY | COPIES
-    for path in WF.glob("*.yml"):
-        if path.name.startswith("reusable-"):
-            assert path.name in known, path.name
+def test_new_flows_pin_sunobe_not_github_workflows() -> None:
+    needles = (
+        WF / "lint-k8s.yml",
+        WF / "mirror.yml",
+        WF / "lint-gitlab-ci.yml",
+        WF / "sayagaki-review.yml",
+        GL / "publish.yml",
+        GL / "deploy.yml",
+    )
+    for path in needles:
+        text = path.read_text(encoding="utf-8")
+        assert "DataKnifeAI/github-workflows" not in text, path.name
+    lint_k8s = (WF / "lint-k8s.yml").read_text(encoding="utf-8")
+    mirror = (WF / "mirror.yml").read_text(encoding="utf-8")
+    gitlab_ci = (WF / "lint-gitlab-ci.yml").read_text(encoding="utf-8")
+    assert "DataKnifeAI/sunobe/.github/actions/verify-k8s@main" in lint_k8s
+    assert "DataKnifeAI/sunobe/.github/actions/push-gitlab-mirror@main" in mirror
+    assert "DataKnifeAI/sunobe/main/.yamllint-gitlab-ci.yml" in gitlab_ci
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-name: Verify game server
+name: Verify k8s
 description: >
   Shared checks for shell scripts, Dockerfiles (Hadolint), Markdown, YAML
   (yamllint), and optional Kustomize render.

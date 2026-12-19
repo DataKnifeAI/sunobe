@@ -41,7 +41,7 @@ jobs:
           fetch-depth: 0
 
       - name: Push to GitLab
-        uses: DataKnifeAI/github-workflows/.github/actions/push-gitlab-mirror@main
+        uses: DataKnifeAI/sunobe/.github/actions/push-gitlab-mirror@main
         with:
           gitlab_mirror_path: ${{ inputs.gitlab_mirror_path }}
           remote_branch: ${{ inputs.remote_branch }}

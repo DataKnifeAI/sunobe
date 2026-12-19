@@ -37,6 +37,10 @@ on:
         type: string
         required: false
         default: mypy .
+      pip_cache:
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -51,6 +55,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ inputs.python_version }}
+          cache: ${{ inputs.pip_cache && 'pip' || '' }}
       - name: Install
         run: |
           python -m pip install --upgrade pip
@@ -70,6 +75,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ inputs.python_version }}
+          cache: ${{ inputs.pip_cache && 'pip' || '' }}
       - name: Install
         run: |
           python -m pip install --upgrade pip
