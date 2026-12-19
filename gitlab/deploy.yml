@@ -14,10 +14,13 @@
 #     CONTAINER_NAME: high-command-api   # optional; defaults to DEPLOYMENT_NAME
 #
 # Group CI var: PRD_APPS_KUBECONFIG (base64 kubeconfig).
+# Job image must include a shell + base64 + kubectl. Do not use Bitnami
+# (Broadcom locked public pulls) or rancher/kubectl (no /bin/sh).
+# Pin alpine/k8s to the prd-apps k8s minor.
 
 deploy:
   stage: deploy
-  image: harbor.dataknife.net/dockerhub/library/bitnami/kubectl:latest
+  image: harbor.dataknife.net/dockerhub/alpine/k8s:1.36.6
   needs:
     - job: publish
       optional: false

@@ -77,6 +77,8 @@ def test_gitlab_jobs() -> None:
     assert deploy.lstrip().startswith("deploy:") or "\ndeploy:" in deploy
     assert "moby/buildkit:rootless" in publish
     assert "kubectl" in deploy
+    assert "bitnami/kubectl" not in deploy.lower()
+    assert "dockerhub/alpine/k8s:" in deploy
     assert "IMAGE_NAME" in publish and "IMAGE_NAME" in deploy
     assert "DOCKER_AUTH_CONFIG" in publish or "HARBOR_USERNAME" in publish
     assert ".docker/config.json" in publish
