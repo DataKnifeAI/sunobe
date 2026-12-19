@@ -13,11 +13,11 @@ permissions:
 
 jobs:
   go:
-    uses: DataKnifeAI/github-workflows/.github/workflows/go.yml@main
+    uses: DataKnifeAI/sunobe/.github/workflows/go.yml@main
 
   mirror:
     needs: [go]
-    uses: DataKnifeAI/github-workflows/.github/workflows/mirror.yml@main
+    uses: DataKnifeAI/sunobe/.github/workflows/mirror.yml@main
     secrets: inherit
     with:
       gitlab_mirror_path: dk-raas/dkai/REPLACE/REPO

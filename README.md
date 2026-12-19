@@ -1,9 +1,11 @@
-# DataKnife GitHub workflows
+# Sunobe
 
-![Reusable GitHub Actions workflows](docs/assets/github-workflows-hero.jpg)
+![Sunobe](docs/assets/sunobe-hero.jpg)
 
-Shared **GitHub** workflows (lint / test / build / review / mirror) and **GitLab**
-templates (publish / deploy). Edit here; product repos are thin callers.
+**Sunobe** (素延べ) — the drawn-out bar every blade starts as.
+
+Shared lint / test / build / review / mirror (GitHub) and publish / deploy
+(GitLab). Same slug on any SCM: `sunobe`. Product repos are thin callers.
 
 Pin a **tag** in callers once a family is stable (`go-v1`, `harbor-v1`). `@main`
 until then. Do not SHA-pin while tracking `@main`.
@@ -60,10 +62,10 @@ on:
 
 jobs:
   go:
-    uses: DataKnifeAI/github-workflows/.github/workflows/go.yml@main
+    uses: DataKnifeAI/sunobe/.github/workflows/go.yml@main
   mirror:
     needs: [go]
-    uses: DataKnifeAI/github-workflows/.github/workflows/mirror.yml@main
+    uses: DataKnifeAI/sunobe/.github/workflows/mirror.yml@main
     secrets: inherit
     with:
       gitlab_mirror_path: dk-raas/dkai/game-servers/palworld-operator
@@ -84,18 +86,18 @@ Freya GitLab CI lint:
 ```yaml
 jobs:
   lint-gitlab-ci:
-    uses: DataKnifeAI/github-workflows/.github/workflows/lint-gitlab-ci.yml@main
+    uses: DataKnifeAI/sunobe/.github/workflows/lint-gitlab-ci.yml@main
     with:
       path: .gitlab-ci.yml
 ```
 
 ## GitLab caller
 
-Mirror this repo to `dk-raas/dkai/devops/templates`, then:
+Mirror this repo to `dk-raas/dkai/devops/sunobe`, then:
 
 ```yaml
 include:
-  - project: dk-raas/dkai/devops/templates
+  - project: dk-raas/dkai/devops/sunobe
     file: /gitlab/publish.yml
     # add /gitlab/deploy.yml only when this repo applies to a cluster from GitLab
 

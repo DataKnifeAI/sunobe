@@ -3,7 +3,7 @@
 #
 # Caller:
 #   include:
-#     - project: dk-raas/dkai/devops/templates
+#     - project: dk-raas/dkai/devops/sunobe
 #       file:
 #         - /gitlab/publish.yml
 #         - /gitlab/deploy.yml
