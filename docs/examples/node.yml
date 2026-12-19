@@ -1,0 +1,29 @@
+# Copy to `.github/workflows/ci.yml` in a Node product repo.
+# Check titles: `node / lint`, `node / test`, `node / build`.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    uses: DataKnifeAI/sunobe/.github/workflows/node.yml@main
+    with:
+      node_version: "20"
+      install_command: npm ci
+      lint_command: npm run lint
+      test_command: npm test
+      build_command: npm run build
+
+  mirror:
+    needs: [node]
+    uses: DataKnifeAI/sunobe/.github/workflows/mirror.yml@main
+    secrets: inherit
+    with:
+      gitlab_mirror_path: dk-raas/dkai/REPLACE/REPO

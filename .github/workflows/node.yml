@@ -21,6 +21,10 @@ on:
         type: string
         required: false
         default: "20"
+      cache:
+        type: string
+        required: false
+        default: npm
       install_command:
         type: string
         required: false
@@ -51,7 +55,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ inputs.node_version }}
-          cache: npm
+          cache: ${{ inputs.cache }}
       - run: ${{ inputs.install_command }}
       - run: ${{ inputs.lint_command }}
 
@@ -64,7 +68,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ inputs.node_version }}
-          cache: npm
+          cache: ${{ inputs.cache }}
       - run: ${{ inputs.install_command }}
       - run: ${{ inputs.test_command }}
 
@@ -77,6 +81,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ inputs.node_version }}
-          cache: npm
+          cache: ${{ inputs.cache }}
       - run: ${{ inputs.install_command }}
       - run: ${{ inputs.build_command }}

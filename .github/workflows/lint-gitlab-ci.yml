@@ -3,7 +3,7 @@
 #
 #   jobs:
 #     lint-gitlab-ci:
-#       uses: DataKnifeAI/github-workflows/.github/workflows/lint-gitlab-ci.yml@main
+#       uses: DataKnifeAI/sunobe/.github/workflows/lint-gitlab-ci.yml@main
 #       with:
 #         path: .gitlab-ci.yml
 name: Lint GitLab CI
@@ -47,9 +47,9 @@ jobs:
           if [ -f "$CONFIG_PATH" ]; then
             CFG="$CONFIG_PATH"
           else
-            echo "Local $CONFIG_PATH missing — fetching DataKnifeAI/github-workflows@main copy"
+            echo "Local $CONFIG_PATH missing — fetching DataKnifeAI/sunobe@main copy"
             curl -fsSL \
-              "https://raw.githubusercontent.com/DataKnifeAI/github-workflows/main/.yamllint-gitlab-ci.yml" \
+              "https://raw.githubusercontent.com/DataKnifeAI/sunobe/main/.yamllint-gitlab-ci.yml" \
               -o /tmp/yamllint-gitlab-ci.yml
             CFG=/tmp/yamllint-gitlab-ci.yml
           fi
