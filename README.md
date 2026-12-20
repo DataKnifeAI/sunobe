@@ -32,7 +32,7 @@ Do not wait on mirror, Trivy, or e2e.
 | `yaml.yml` | yamllint of given paths |
 | `lint-k8s.yml` | Hadolint, shellcheck, markdown, yaml, kustomize |
 | `lint-gitlab-ci.yml` | GitLab CI duplicate keys |
-| `mirror.yml` | Push to GitLab on `main` |
+| `mirror.yml` | Push `main`/`master` (force) and `v*.*.*` tags (no force) to GitLab |
 | `sayagaki-review.yml` | Hosted review (`review.yml` is an alias) |
 | `gitlab/publish.yml` | Harbor BuildKit |
 | `gitlab/deploy.yml` | `kubectl set image` + rollout |
@@ -56,15 +56,20 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*.*.*']
   pull_request:
 
 jobs:
   go:
     uses: DataKnifeAI/sunobe/.github/workflows/go.yml@main
   mirror:
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
     needs: [go]
     uses: DataKnifeAI/sunobe/.github/workflows/mirror.yml@main
-    secrets: inherit
+    secrets:
+      GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
     with:
       gitlab_mirror_path: dk-raas/dkai/game-servers/palworld-operator
 ```
@@ -108,6 +113,21 @@ Harbor credentials stay group CI vars on `dk-raas/dkai`. Do not add GitHub
 `HARBOR_*` secrets. Game operators usually **publish only**; GitOps applies.
 Freya faceless / High Command blue-green stay in-repo until they match
 `deploy.yml`.
+
+## Versioning
+
+GitHub is the tag and Release home. Cut `vMAJOR.MINOR.PATCH` on GitHub
+(`gh release create v0.50.0`). `mirror.yml` then pushes that tag to GitLab
+(no `--force`). GitLab `publish.yml` tags Harbor `:v0.50.0`; `deploy.yml`
+(or in-repo deploy) rolls that tag. SHA remains the immutable Harbor digest.
+
+Do **not** mint version tags on GitLab (`v0.$CI_PIPELINE_IID`, Freya
+`v0.1.$PIPELINE_IID`). Merge to `main` still publishes the SHA (and optional
+`EXTRA_TAG`); SemVer is the GitHub Release.
+
+Callers need `on.push.tags: ['v*.*.*']` plus a mirror `if:` that allows
+`refs/tags/v*`. Drop GitLab `release:` jobs only **after** that caller lands,
+or Harbor loses version tags.
 
 ## Enablement
 
