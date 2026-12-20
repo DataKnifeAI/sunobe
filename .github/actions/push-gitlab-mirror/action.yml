@@ -1,7 +1,9 @@
 ---
 name: Push GitLab mirror
 description: >-
-  Force-push the current HEAD to a GitLab project using oauth2 token authentication.
+  Push the current HEAD to a GitLab project using oauth2 token authentication.
+  Default branch is force-pushed. SemVer tags (refs/tags/v*) are pushed
+  without --force and do not retarget GitLab main.
   Expects a full git checkout (fetch-depth 0) in the job before this action runs.
 inputs:
   gitlab_mirror_path:
@@ -35,5 +37,10 @@ runs:
         git remote remove gitlab 2>/dev/null || true
         git remote add gitlab "${GITLAB_BASE_URL}/${GITLAB_MIRROR_PATH}.git"
         git config credential.helper '!f() { echo "username=oauth2"; echo "password=${GITLAB_TOKEN}"; }; f'
-        git fetch gitlab "${REMOTE_BRANCH}" 2>/dev/null || true
-        git push gitlab "HEAD:${REMOTE_BRANCH}" --force
+        REF="${GITHUB_REF:-}"
+        if [[ "$REF" == refs/tags/v* ]]; then
+          git push gitlab "$REF:$REF"
+        else
+          git fetch gitlab "${REMOTE_BRANCH}" 2>/dev/null || true
+          git push gitlab "HEAD:${REMOTE_BRANCH}" --force
+        fi

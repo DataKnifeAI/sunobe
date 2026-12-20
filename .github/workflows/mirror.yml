@@ -1,5 +1,6 @@
 ---
-# GitHub: force-push HEAD to GitLab on main/master only. After lint+test+build.
+# GitHub: force-push HEAD to GitLab on main/master; push v* tags (no --force).
+# Callers must also list on.push.tags: ['v*.*.*'] or this reusable never runs.
 name: Mirror
 
 on:
@@ -33,7 +34,11 @@ jobs:
     runs-on: ubuntu-latest
     if: >-
       github.event_name == 'push' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+      (
+        github.ref == 'refs/heads/main' ||
+        github.ref == 'refs/heads/master' ||
+        startsWith(github.ref, 'refs/tags/v')
+      )
     steps:
       - name: Checkout code
         uses: actions/checkout@v4

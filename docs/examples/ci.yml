@@ -6,6 +6,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*.*.*']
   pull_request:
 
 permissions:
@@ -16,8 +17,12 @@ jobs:
     uses: DataKnifeAI/sunobe/.github/workflows/go.yml@main
 
   mirror:
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
     needs: [go]
     uses: DataKnifeAI/sunobe/.github/workflows/mirror.yml@main
-    secrets: inherit
+    secrets:
+      GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
     with:
       gitlab_mirror_path: dk-raas/dkai/REPLACE/REPO

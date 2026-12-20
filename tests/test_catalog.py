@@ -111,6 +111,48 @@ def test_new_flows_pin_sunobe_not_github_workflows() -> None:
     assert "DataKnifeAI/sunobe/main/.yamllint-gitlab-ci.yml" in gitlab_ci
 
 
+def test_mirror_runs_on_main_and_semver_tags() -> None:
+    mirror = (WF / "mirror.yml").read_text(encoding="utf-8")
+    assert "github.event_name == 'push'" in mirror
+    assert "github.ref == 'refs/heads/main'" in mirror
+    assert "github.ref == 'refs/heads/master'" in mirror
+    assert "startsWith(github.ref, 'refs/tags/v')" in mirror
+    ci = (WF / "ci.yml").read_text(encoding="utf-8")
+    example = (ROOT / "docs" / "examples" / "ci.yml").read_text(encoding="utf-8")
+    assert "v*.*.*" in ci
+    assert "v*.*.*" in example
+
+
+def test_push_gitlab_mirror_does_not_force_tags() -> None:
+    action = (ACTIONS / "push-gitlab-mirror" / "action.yml").read_text(
+        encoding="utf-8"
+    )
+    assert 'git push gitlab "$REF:$REF"' in action
+    assert 'git push gitlab "HEAD:${REMOTE_BRANCH}" --force' in action
+    tag_line = next(
+        line.strip()
+        for line in action.splitlines()
+        if 'git push gitlab "$REF:$REF"' in line
+    )
+    assert "--force" not in tag_line
+
+
+def test_catalog_does_not_mint_gitlab_pipeline_iid_tags() -> None:
+    needles = (
+        "v0.$CI_PIPELINE_IID",
+        "FREYA_SEMVER_MAJOR_MINOR",
+        "tag_name: 'v0.",
+    )
+    for path in (
+        list(WF.glob("*.yml"))
+        + list(GL.glob("*.yml"))
+        + list((ROOT / "docs").rglob("*.yml"))
+    ):
+        text = path.read_text(encoding="utf-8")
+        for needle in needles:
+            assert needle not in text, f"{path.relative_to(ROOT)} contains {needle}"
+
+
 if __name__ == "__main__":
     tests = [fn for name, fn in globals().items() if name.startswith("test_")]
     failed = 0
